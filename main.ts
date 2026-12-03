@@ -14,6 +14,13 @@ import { DossierError } from './vendor/makefun-game.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Preflight: fail fast with a clear message instead of a cryptic cpSync
+// error if the game tree is missing from the repo checkout.
+if (!existsSync(join(here, 'game'))) {
+  console.error('main.ts: game/ directory missing — nothing to copy');
+  process.exit(1);
+}
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
